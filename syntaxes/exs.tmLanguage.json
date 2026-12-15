@@ -1,0 +1,769 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ExS",
+  "scopeName": "source.exs",
+  "fileTypes": [
+    "exs"
+  ],
+  "comment": "ExS (Exolynk Xtension Script), https://github.com/Exolynk/exs. Mirrors the token rules of exs-compiler (src/lexer.rs) and the categories of exs_compiler::highlight, like the Tree-sitter grammar of the OxideTerm plugin. At one position the first listed rule wins, so specific rules come before generic ones.",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#function-definition"
+    },
+    {
+      "include": "#enum-definition"
+    },
+    {
+      "include": "#let-binding"
+    },
+    {
+      "include": "#import"
+    },
+    {
+      "include": "#contract"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#variant-pattern"
+    },
+    {
+      "include": "#calls"
+    },
+    {
+      "include": "#members"
+    },
+    {
+      "include": "#paths"
+    },
+    {
+      "include": "#object-key"
+    },
+    {
+      "include": "#builtins"
+    },
+    {
+      "include": "#identifiers"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.exs",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "captures": {
+            "0": {
+              "name": "punctuation.definition.comment.exs"
+            }
+          }
+        },
+        {
+          "name": "comment.line.documentation.exs",
+          "match": "(//[/!]).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.exs"
+            }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.exs",
+          "match": "(//).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.exs"
+            }
+          }
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "include": "#escaped-string"
+        },
+        {
+          "include": "#raw-string"
+        },
+        {
+          "include": "#formatted-raw-string"
+        },
+        {
+          "include": "#formatted-string"
+        },
+        {
+          "include": "#quoted-key"
+        },
+        {
+          "include": "#string"
+        }
+      ]
+    },
+    "raw-string": {
+      "comment": "r#\"…\"# and dedented d#\"…\"#: any number of #, no escapes, may span lines.",
+      "name": "string.quoted.other.raw.exs",
+      "begin": "\\b[rd](#+)\"",
+      "end": "\"\\1",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.exs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.exs"
+        }
+      }
+    },
+    "formatted-raw-string": {
+      "comment": "f#\"…\"# and fd#\"…\"#: raw strings with {expr} interpolation and {{ }} escapes.",
+      "name": "string.quoted.other.raw.formatted.exs",
+      "begin": "\\bfd?(#+)\"",
+      "end": "\"\\1",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.exs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.exs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#brace-escape"
+        },
+        {
+          "include": "#interpolation"
+        }
+      ]
+    },
+    "formatted-string": {
+      "name": "string.quoted.double.formatted.exs",
+      "begin": "\\bf\"",
+      "end": "\"|$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.exs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.exs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#brace-escape"
+        },
+        {
+          "include": "#interpolation"
+        }
+      ]
+    },
+    "quoted-key": {
+      "comment": "Quoted object keys: { \"content-type\": value }.",
+      "name": "support.type.property-name.exs",
+      "match": "(?:\\bb)?\"(?:[^\"\\\\\\n]|\\\\.)*\"(?=\\s*:(?!:))"
+    },
+    "string": {
+      "comment": "Plain and byte strings end at the line end, like in the ExS lexer.",
+      "name": "string.quoted.double.exs",
+      "begin": "(?:\\bb)?\"",
+      "end": "\"|$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.exs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.exs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#escape"
+        }
+      ]
+    },
+    "escaped-string": {
+      "comment": "\\\"name\\\" inside an interpolation of a formatted string.",
+      "name": "string.quoted.double.escaped.exs",
+      "match": "\\\\\"(?:[^\"\\\\\\n]|\\\\[^\"\\n])*\\\\\""
+    },
+    "escape": {
+      "name": "constant.character.escape.exs",
+      "match": "\\\\(?:u\\{[0-9A-Fa-f]+\\}|.)"
+    },
+    "brace-escape": {
+      "name": "constant.character.escape.brace.exs",
+      "match": "\\{\\{|\\}\\}"
+    },
+    "interpolation": {
+      "name": "meta.interpolation.exs",
+      "contentName": "meta.embedded.line.exs",
+      "begin": "\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.exs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.exs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#block"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "block": {
+      "comment": "Balances braces inside interpolations.",
+      "begin": "\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.brackets.curly.exs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.brackets.curly.exs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#block"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "function-definition": {
+      "patterns": [
+        {
+          "name": "meta.function.exs",
+          "begin": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+          "end": "\\)",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.function.exs"
+            },
+            "2": {
+              "name": "entity.name.function.exs"
+            },
+            "3": {
+              "name": "punctuation.brackets.round.exs"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.brackets.round.exs"
+            }
+          },
+          "contentName": "meta.function.parameters.exs",
+          "patterns": [
+            {
+              "include": "#parameters"
+            }
+          ]
+        },
+        {
+          "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.exs"
+            },
+            "2": {
+              "name": "entity.name.function.exs"
+            }
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "comment": "Lowercase names are parameters, capitalized names and paths are contract types.",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*::)",
+          "name": "entity.name.type.exs"
+        },
+        {
+          "match": "(?<=::)\\s*[A-Za-z_][A-Za-z0-9_]*",
+          "name": "entity.name.type.exs"
+        },
+        {
+          "match": "::",
+          "name": "punctuation.separator.namespace.exs"
+        },
+        {
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.exs"
+        },
+        {
+          "match": "\\b[a-z_][A-Za-z0-9_]*\\b",
+          "name": "variable.parameter.exs"
+        },
+        {
+          "match": "\\.\\.\\.",
+          "name": "punctuation.separator.rest.exs"
+        },
+        {
+          "match": "\\|",
+          "name": "keyword.operator.union.exs"
+        },
+        {
+          "match": "\\?",
+          "name": "keyword.operator.optional.exs"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.exs"
+        },
+        {
+          "match": ":",
+          "name": "punctuation.separator.type.exs"
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "captures": {
+            "0": {
+              "name": "punctuation.brackets.round.exs"
+            }
+          },
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "let-binding": {
+      "match": "\\b(let)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.let.exs"
+        },
+        "2": {
+          "name": "variable.other.exs"
+        }
+      }
+    },
+    "import": {
+      "patterns": [
+        {
+          "comment": "use log::{info as log_info};",
+          "begin": "\\b(import|use)\\s+((?:[A-Za-z_][A-Za-z0-9_]*\\s*::\\s*)+)(\\{)",
+          "end": "\\}",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.import.exs"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#type-path"
+                }
+              ]
+            },
+            "3": {
+              "name": "punctuation.brackets.curly.exs"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.brackets.curly.exs"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "\\b(as)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+              "captures": {
+                "1": {
+                  "name": "keyword.operator.expression.exs"
+                },
+                "2": {
+                  "name": "entity.name.type.alias.exs"
+                }
+              }
+            },
+            {
+              "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+              "name": "entity.name.type.exs"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        },
+        {
+          "match": "\\b(import|use)\\s+((?:[A-Za-z_][A-Za-z0-9_]*\\s*::\\s*)+(?:[A-Za-z_][A-Za-z0-9_]*)?)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.exs"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#type-path"
+                }
+              ]
+            }
+          },
+          "comment": "import exo::ics; and use exo::Record; name modules and types."
+        }
+      ]
+    },
+    "contract": {
+      "comment": "-> Int | None, field: String | Error: types after -> and |.",
+      "match": "(->|(?<!\\|)\\|(?!\\|))\\s*((?:[A-Za-z_][A-Za-z0-9_]*\\s*::\\s*)+[A-Za-z_][A-Za-z0-9_]*\\b(?!\\s*(?:\\(|::))|[A-Z][A-Za-z0-9_]*\\b(?!\\s*(?:\\(|::)))",
+      "captures": {
+        "1": {
+          "name": "keyword.operator.contract.exs"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#type-path"
+            }
+          ]
+        }
+      }
+    },
+    "type-path": {
+      "patterns": [
+        {
+          "match": "::",
+          "name": "punctuation.separator.namespace.exs"
+        },
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*",
+          "name": "entity.name.type.exs"
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.exs",
+      "match": "\\b\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d[\\d_]*)?"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.exs",
+          "match": "\\b(?:break|continue|else|for|if|in|match|par|ret|while)\\b"
+        },
+        {
+          "name": "keyword.control.import.exs",
+          "match": "\\b(?:import|use)\\b"
+        },
+        {
+          "name": "storage.type.function.exs",
+          "match": "\\bfn\\b"
+        },
+        {
+          "name": "storage.type.exs",
+          "match": "\\b(?:const|enum|impl|let|trait|type)\\b"
+        },
+        {
+          "name": "storage.modifier.exs",
+          "match": "\\bprivate\\b"
+        },
+        {
+          "name": "keyword.operator.expression.exs",
+          "match": "\\b(?:as|is)\\b"
+        },
+        {
+          "comment": "Reserved by the lexer without a meaning yet (E0011).",
+          "name": "keyword.other.reserved.exs",
+          "match": "\\b(?:async|await|loop|return|struct|yield)\\b"
+        },
+        {
+          "comment": "Host::now(): the host object is colored like a keyword.",
+          "name": "support.type.builtin.exs",
+          "match": "\\bHost\\b"
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "comment": "A capitalized head of a path that calls a lowercase function is a type: Suite::new(, Duration::seconds(. Color::Rgb( and exo::Variable::new( stay function calls.",
+          "name": "entity.name.type.exs",
+          "match": "(?<!::)(?<!::\\s)\\b[A-Z][A-Za-z0-9_]*(?=\\s*::\\s*[a-z_][A-Za-z0-9_]*\\s*\\()"
+        },
+        {
+          "comment": "Other segments of a called path: log::info(, exo::ui::notification(.",
+          "name": "entity.name.function.exs",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*::\\s*[A-Za-z_][A-Za-z0-9_]*(?:\\s*::\\s*[A-Za-z_][A-Za-z0-9_]*)*\\s*\\()"
+        },
+        {
+          "name": "entity.name.function.exs",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+        }
+      ]
+    },
+    "members": {
+      "patterns": [
+        {
+          "match": "(?<!\\.)(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.exs"
+            },
+            "2": {
+              "name": "entity.name.function.member.exs"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\.)(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.exs"
+            },
+            "2": {
+              "name": "variable.other.property.exs"
+            }
+          }
+        }
+      ]
+    },
+    "paths": {
+      "comment": "Color::Red, exo::Record: the ExS highlighter colors path segments like variables.",
+      "patterns": [
+        {
+          "name": "variable.other.exs",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*::)"
+        },
+        {
+          "name": "variable.other.exs",
+          "match": "(?<=::)\\s*[A-Za-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "object-key": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+      "captures": {
+        "1": {
+          "name": "variable.other.property.exs"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.exs"
+        }
+      }
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.exs",
+          "match": "\\b(?:true|false)\\b"
+        },
+        {
+          "name": "constant.language.none.exs",
+          "match": "\\bNone\\b"
+        },
+        {
+          "name": "constant.language.unit.exs",
+          "match": "\\bUnit\\b"
+        },
+        {
+          "name": "support.type.builtin.exs",
+          "match": "\\bError\\b"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "comment": "ExS colors constants (MAX_ITEMS) like other variables.",
+          "name": "variable.other.constant.exs",
+          "match": "\\b[A-Z][A-Z0-9_]+\\b"
+        },
+        {
+          "name": "entity.name.type.exs",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        },
+        {
+          "name": "variable.other.exs",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.range.exs",
+          "match": "\\.\\.\\.|\\.\\.=|\\.\\."
+        },
+        {
+          "name": "keyword.operator.arrow.exs",
+          "match": "->|=>"
+        },
+        {
+          "name": "keyword.operator.comparison.exs",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.exs",
+          "match": "&&|\\|\\||!"
+        },
+        {
+          "name": "keyword.operator.assignment.exs",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.exs",
+          "match": "[-+*/%]"
+        },
+        {
+          "name": "keyword.operator.union.exs",
+          "match": "\\|"
+        },
+        {
+          "name": "keyword.operator.question.exs",
+          "match": "\\?"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.namespace.exs",
+          "match": "::"
+        },
+        {
+          "name": "punctuation.terminator.statement.exs",
+          "match": ";"
+        },
+        {
+          "name": "punctuation.separator.comma.exs",
+          "match": ","
+        },
+        {
+          "name": "punctuation.separator.colon.exs",
+          "match": ":"
+        },
+        {
+          "name": "punctuation.accessor.exs",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.brackets.curly.exs",
+          "match": "[{}]"
+        },
+        {
+          "name": "punctuation.brackets.round.exs",
+          "match": "[()]"
+        },
+        {
+          "name": "punctuation.brackets.square.exs",
+          "match": "[\\[\\]]"
+        }
+      ]
+    },
+    "enum-definition": {
+      "comment": "enum Color { Red, Rgb(r: Int) }: variant names and their fields.",
+      "name": "meta.enum.exs",
+      "begin": "\\b(enum)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\{)",
+      "end": "\\}",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.enum.exs"
+        },
+        "2": {
+          "name": "entity.name.type.enum.exs"
+        },
+        "3": {
+          "name": "punctuation.brackets.curly.exs"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.brackets.curly.exs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "captures": {
+            "0": {
+              "name": "punctuation.brackets.round.exs"
+            }
+          },
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+          "name": "variable.other.enummember.exs"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "variant-pattern": {
+      "comment": "Match arms: Color::Red =>, Color::Rgb(r, g, b) =>.",
+      "match": "\\b([A-Z][A-Za-z0-9_]*)\\s*(::)\\s*([A-Z][A-Za-z0-9_]*)(?=\\s*(?:\\([^()]*\\))?\\s*=>)",
+      "captures": {
+        "1": {
+          "name": "entity.name.type.exs"
+        },
+        "2": {
+          "name": "punctuation.separator.namespace.exs"
+        },
+        "3": {
+          "name": "variable.other.enummember.exs"
+        }
+      }
+    }
+  }
+}

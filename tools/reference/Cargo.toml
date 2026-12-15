@@ -1,0 +1,11 @@
+[package]
+name = "exs-highlight-reference"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Dumps the ExS compiler's highlight spans as JSON, the reference for test/compare.mjs."
+
+[dependencies]
+# Reference highlighter used by the Exolynk platform IDE.
+exs-compiler = "0.2.1"
+serde_json = "1"

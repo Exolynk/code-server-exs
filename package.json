@@ -1,0 +1,70 @@
+{
+  "name": "exs-language",
+  "displayName": "ExS Language Support",
+  "description": "Syntax highlighting for ExS (Exolynk Xtension Script) .exs files.",
+  "version": "0.2.0",
+  "publisher": "exolynk",
+  "author": "Exolynk",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.64.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "exs",
+    "exolynk",
+    "scripting",
+    "wasm"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "exs",
+        "aliases": [
+          "ExS",
+          "exs"
+        ],
+        "extensions": [
+          ".exs"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/exs_light.svg",
+          "dark": "./icons/exs.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "exs",
+        "scopeName": "source.exs",
+        "path": "./syntaxes/exs.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[exs]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+      }
+    },
+    "iconThemes": [
+      {
+        "id": "seti-exs",
+        "label": "Seti + ExS",
+        "path": "./fileicons/seti-exs-icon-theme.json"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node test/run.mjs",
+    "package": "vsce package --allow-missing-repository --out dist/"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.6.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  }
+}
