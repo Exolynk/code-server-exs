@@ -16,4 +16,4 @@ else
 fi
 
 mkdir -p dist
-npx vsce package --allow-missing-repository --out dist/
+npx vsce package --out dist/

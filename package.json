@@ -6,6 +6,14 @@
   "publisher": "exolynk",
   "author": "Exolynk",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Exolynk/code-server-exs.git"
+  },
+  "homepage": "https://github.com/Exolynk/code-server-exs#readme",
+  "bugs": {
+    "url": "https://github.com/Exolynk/code-server-exs/issues"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.64.0"
@@ -60,7 +68,7 @@
   },
   "scripts": {
     "test": "node test/run.mjs",
-    "package": "vsce package --allow-missing-repository --out dist/"
+    "package": "vsce package --out dist/"
   },
   "devDependencies": {
     "@vscode/vsce": "^3.6.0",
